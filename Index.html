@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cooking with Callum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f14;
+  --panel:#141820;
+  --panel2:#1a2030;
+  --border:#252d3d;
+  --accent:#e05252;
+  --accent2:#e8923a;
+  --green:#2ecc71;
+  --yellow:#f1c40f;
+  --red:#e74c3c;
+  --blue:#3498db;
+  --text:#e8eaf0;
+  --muted:#5a6a82;
+  --muted2:#8a9ab2;
+  --mono:'DM Mono',monospace;
+  --sans:'DM Sans',sans-serif;
+  --display:'Bebas Neue',sans-serif;
+}
+body{background:var(--bg);font-family:var(--sans);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* animated background grid */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px);
+  background-size:48px 48px;pointer-events:none;z-index:0;
+}
+
+/* ── COW ── */
+.cow-track{position:fixed;bottom:14px;left:0;width:100%;pointer-events:none;z-index:999;height:60px;overflow:visible}
+.cow-wrap{position:absolute;bottom:0;cursor:pointer;pointer-events:all;animation:cowRun 30s linear infinite;user-select:none}
+.cow-emoji{font-size:30px;display:block;transition:transform 0.1s}
+.cow-wrap:hover .cow-emoji{transform:scale(1.15)}
+.bubble{
+  position:absolute;bottom:48px;left:50%;transform:translateX(-50%);
+  background:#fff;color:#111;border-radius:12px;padding:6px 14px;
+  font-family:var(--display);font-size:18px;letter-spacing:2px;white-space:nowrap;
+  box-shadow:0 4px 16px rgba(0,0,0,0.5);
+  animation:popIn 0.25s ease;z-index:1000;
+}
+.bubble::after{
+  content:'';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+  border:8px solid transparent;border-top-color:#fff;border-bottom:none;
+}
+@keyframes popIn{from{opacity:0;transform:translateX(-50%) scale(0.7)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes cowRun{0%{left:-80px}100%{left:calc(100% + 80px)}}
+
+/* ── HEADER ── */
+.header{
+  background:linear-gradient(135deg,#1a0808 0%,#2a0f0f 100%);
+  border-bottom:2px solid var(--accent);
+  padding:16px 28px;display:flex;align-items:center;gap:18px;
+  position:relative;z-index:10;
+  box-shadow:0 4px 30px rgba(224,82,82,0.15);
+}
+.header-icon{font-size:36px}
+.header-title{font-family:var(--display);font-size:36px;letter-spacing:4px;line-height:1;color:#fff}
+.header-sub{font-size:11px;font-weight:600;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-top:2px}
+.header-badge{
+  margin-left:auto;background:rgba(255,255,255,0.06);
+  border:1px solid var(--border);border-radius:8px;
+  padding:8px 18px;font-family:var(--mono);font-size:13px;color:var(--muted2);
+}
+
+/* ── LAYOUT ── */
+.app{max-width:1440px;margin:0 auto;padding:22px 22px 90px;position:relative;z-index:1}
+
+/* ── TIME CONTROL ── */
+.time-bar{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:18px 26px;margin-bottom:20px;
+  display:flex;align-items:center;gap:24px;
+  box-shadow:0 2px 20px rgba(0,0,0,0.4);
+}
+.time-clock{font-family:var(--display);font-size:52px;color:var(--accent);line-height:1;min-width:130px;text-shadow:0 0 20px rgba(224,82,82,0.4)}
+.time-label{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.time-slider-wrap{flex:1}
+.time-slider{width:100%;-webkit-appearance:none;height:8px;background:var(--border);border-radius:4px;outline:none;cursor:pointer}
+.time-slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 0 10px rgba(224,82,82,0.5)}
+.shift-markers{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:6px}
+.sim-btn{
+  background:var(--accent);color:#fff;border:none;border-radius:10px;
+  padding:14px 28px;font-family:var(--display);font-size:22px;letter-spacing:3px;
+  cursor:pointer;transition:all 0.2s;
+  box-shadow:0 4px 20px rgba(224,82,82,0.4);
+}
+.sim-btn:hover{background:#cc3333;box-shadow:0 4px 30px rgba(224,82,82,0.6)}
+.sim-btn:active{transform:scale(0.97)}
+
+/* ── LINES ── */
+.lines-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+.line-card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;
+  box-shadow:0 2px 20px rgba(0,0,0,0.4);
+}
+.line-header{
+  background:linear-gradient(90deg,#1e0a0a,#2a1010);
+  border-bottom:2px solid var(--accent);
+  padding:12px 16px;display:flex;align-items:center;gap:10px;
+}
+.line-name{font-family:var(--display);font-size:24px;letter-spacing:3px;color:#fff}
+.line-status-badge{
+  margin-left:auto;font-size:10px;font-family:var(--mono);
+  background:rgba(255,255,255,0.08);padding:3px 10px;border-radius:10px;color:var(--muted2);
+}
+.line-products{padding:12px}
+
+.product-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px;margin-bottom:6px;
+  border:1px solid transparent;transition:all 0.3s;
+}
+.product-row.active{
+  background:rgba(232,146,58,0.12);border-color:rgba(232,146,58,0.4);
+  box-shadow:0 0 12px rgba(232,146,58,0.1);
+}
+.product-row.done{opacity:0.4}
+.product-row.pending{opacity:0.6}
+.product-row.stopped{
+  background:rgba(231,76,60,0.15);border-color:rgba(231,76,60,0.5);
+  box-shadow:0 0 12px rgba(231,76,60,0.2);
+  animation:alertPulse 1.5s infinite;
+}
+@keyframes alertPulse{0%,100%{box-shadow:0 0 12px rgba(231,76,60,0.2)}50%{box-shadow:0 0 24px rgba(231,76,60,0.5)}}
+
+.prod-seq{font-family:var(--display);font-size:20px;color:var(--muted);min-width:20px}
+.prod-info{flex:1;min-width:0}
+.prod-code{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--text)}
+.prod-desc{font-size:11px;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.prod-job{font-family:var(--mono);font-size:10px;color:var(--accent2);margin-top:2px}
+.prod-time{font-family:var(--mono);font-size:10px;color:var(--muted);white-space:nowrap}
+
+.prod-progress{flex:1;max-width:90px}
+.prog-bar-wrap{background:var(--border);border-radius:5px;height:12px;overflow:hidden}
+.prog-bar{height:100%;border-radius:5px;transition:width 0.6s ease;background:var(--accent2)}
+.prog-bar.done-bar{background:var(--green)}
+.prog-bar.stopped-bar{background:var(--red)}
+.prod-pct{font-family:var(--mono);font-size:10px;color:var(--muted);text-align:right;margin-top:3px}
+
+.active-indicator{width:10px;height:10px;border-radius:50%;background:var(--accent2);flex-shrink:0;animation:pulse 1s infinite}
+.stop-indicator{width:10px;height:10px;border-radius:50%;background:var(--red);flex-shrink:0;animation:pulse 0.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.2}}
+
+.alert-tag{
+  font-family:var(--display);font-size:11px;letter-spacing:1px;
+  background:var(--red);color:#fff;border-radius:4px;padding:2px 6px;white-space:nowrap;
+}
+
+/* ── MATERIAL STATUS ── */
+.material-panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:18px 20px;margin-bottom:20px;
+  box-shadow:0 2px 20px rgba(0,0,0,0.4);
+}
+.section-title{font-family:var(--display);font-size:26px;letter-spacing:3px;color:var(--accent);margin-bottom:14px}
+.material-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+
+.mat-card{
+  background:var(--panel2);border:1px solid var(--border);
+  border-radius:10px;padding:14px 16px;
+}
+.mat-job-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mat-job-badge{
+  font-family:var(--display);font-size:16px;letter-spacing:2px;
+  background:rgba(224,82,82,0.15);border:1px solid rgba(224,82,82,0.3);
+  color:var(--accent);border-radius:6px;padding:2px 10px;
+}
+.mat-job-lines{font-family:var(--mono);font-size:10px;color:var(--muted2)}
+.mat-alloc-row{margin-bottom:8px}
+.mat-alloc-row:last-child{margin-bottom:0}
+.mat-alloc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.mat-alloc-code{font-family:var(--mono);font-size:11px;color:var(--muted2)}
+.mat-alloc-kg{font-family:var(--mono);font-size:12px;font-weight:500}
+.mat-bar-wrap{background:var(--border);border-radius:5px;height:12px;overflow:hidden}
+.mat-bar{height:100%;border-radius:5px;transition:width 0.6s ease}
+.mat-empty{font-family:var(--mono);font-size:10px;color:var(--red);margin-top:3px}
+
+/* ── EDITORS ── */
+.editors{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.editor-card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;
+  box-shadow:0 2px 20px rgba(0,0,0,0.4);
+}
+.editor-header{
+  background:var(--panel2);border-bottom:1px solid var(--border);
+  padding:12px 18px;display:flex;align-items:center;gap:10px;
+}
+.editor-title{font-family:var(--display);font-size:20px;letter-spacing:2px;color:var(--text)}
+.editor-hint{font-size:10px;color:var(--muted);margin-left:auto;font-family:var(--mono)}
+.editor-scroll{overflow-x:auto;max-height:300px;overflow-y:auto}
+.editor-scroll::-webkit-scrollbar{width:4px;height:4px}
+.editor-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+table{width:100%;border-collapse:collapse;font-size:11px;font-family:var(--mono)}
+th{
+  background:#0f1520;color:var(--muted);font-size:9px;letter-spacing:1px;
+  text-transform:uppercase;padding:7px 8px;text-align:left;
+  position:sticky;top:0;z-index:1;white-space:nowrap;border-bottom:1px solid var(--border);
+}
+td{padding:5px 7px;border-bottom:1px solid rgba(37,45,61,0.5);vertical-align:middle;color:var(--text)}
+tr:hover td{background:rgba(255,255,255,0.03)}
+td input,td select{
+  background:transparent;border:none;font-family:var(--mono);
+  font-size:11px;color:var(--text);width:100%;outline:none;padding:1px 2px;
+}
+td input:focus,td select:focus{background:rgba(255,255,255,0.05);border-radius:3px}
+td select option{background:#141820;color:var(--text)}
+.add-row-btn{
+  width:100%;background:transparent;border:none;border-top:1px solid var(--border);
+  padding:9px;font-family:var(--sans);font-size:11px;color:var(--muted);
+  cursor:pointer;transition:all 0.15s;
+}
+.add-row-btn:hover{background:rgba(255,255,255,0.04);color:var(--text)}
+.del-btn{background:none;border:none;color:var(--red);cursor:pointer;font-size:15px;padding:0 4px;opacity:0.4;transition:opacity 0.15s}
+.del-btn:hover{opacity:1}
+
+/* ── LEGEND ── */
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--muted2);margin-bottom:12px;align-items:center}
+.leg-item{display:flex;align-items:center;gap:6px}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* ── FOOTER ── */
+.footer-text{
+  text-align:center;font-size:13px;color:var(--muted2);
+  padding:12px 0 4px;font-style:italic;letter-spacing:0.5px;
+}
+
+/* ── MARIO BUTTON ── */
+.mario-wrap{display:flex;justify-content:center;padding:18px 0 8px}
+.mario-btn{
+  background:linear-gradient(135deg,#1a6b1a,#2d9e2d);
+  color:#fff;border:none;border-radius:12px;
+  padding:16px 32px;font-family:var(--display);font-size:22px;letter-spacing:3px;
+  cursor:pointer;transition:all 0.2s;
+  box-shadow:0 4px 20px rgba(45,158,45,0.4);
+  display:flex;align-items:center;gap:10px;
+}
+.mario-btn:hover{background:linear-gradient(135deg,#145214,#23821e);box-shadow:0 4px 30px rgba(45,158,45,0.6)}
+.mario-btn:active{transform:scale(0.97)}
+.mario-btn:disabled{opacity:0.5;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const {useState,useEffect,useCallback,useRef} = React;
+
+const SHIFT_START = 6*60+30;
+const SHIFT_END   = 15*60;
+const SHIFT_MINS  = SHIFT_END - SHIFT_START;
+
+function minsToTime(m){
+  const h=Math.floor(m/60),mm=m%60;
+  return `${String(h).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+}
+function timeToMins(t){
+  if(!t)return SHIFT_START;
+  const [h,m]=t.split(':').map(Number);
+  return h*60+(m||0);
+}
+function kgColor(pct){
+  if(pct>50)return'#2ecc71';
+  if(pct>20)return'#f1c40f';
+  return'#e74c3c';
+}
+
+// ── DEFAULT DATA ──
+const defaultPlan=[
+  {id:1,line:'L1',seq:1,code:'BF-001',desc:'Burger Patty 180g',job1:'001',job2:'AA-001',startTime:'06:30',finishTime:'08:45',kgReq:320},
+  {id:2,line:'L1',seq:1,code:'BF-001',desc:'Burger Patty 180g',job1:'001',job2:'AA-002',startTime:'06:30',finishTime:'08:45',kgReq:180},
+  {id:3,line:'L1',seq:2,code:'BF-002',desc:'Mince Fine 500g',job1:'002',job2:'AB-001',startTime:'08:45',finishTime:'10:30',kgReq:450},
+  {id:4,line:'L1',seq:3,code:'BF-003',desc:'Steak Diced 400g',job1:'003',job2:'AC-001',startTime:'10:30',finishTime:'12:00',kgReq:280},
+  {id:5,line:'L1',seq:4,code:'BF-004',desc:'Stewing Beef 1kg',job1:'003',job2:'AC-002',startTime:'12:00',finishTime:'13:30',kgReq:200},
+  {id:6,line:'L1',seq:5,code:'BF-005',desc:'Beef Strips 300g',job1:'004',job2:'AD-001',startTime:'13:30',finishTime:'15:00',kgReq:150},
+  {id:7,line:'L2',seq:1,code:'BF-006',desc:'Meatballs 500g',job1:'002',job2:'AB-001',startTime:'06:30',finishTime:'09:00',kgReq:300},
+  {id:8,line:'L2',seq:1,code:'BF-006',desc:'Meatballs 500g',job1:'002',job2:'AB-002',startTime:'06:30',finishTime:'09:00',kgReq:200},
+  {id:9,line:'L2',seq:2,code:'BF-007',desc:'Burger Patty 120g',job1:'001',job2:'AA-001',startTime:'09:00',finishTime:'11:00',kgReq:250},
+  {id:10,line:'L2',seq:3,code:'BF-008',desc:'Beef Kebab Mix',job1:'005',job2:'AE-001',startTime:'11:00',finishTime:'12:30',kgReq:180},
+  {id:11,line:'L2',seq:4,code:'BF-009',desc:'Lasagne Beef 800g',job1:'006',job2:'AF-001',startTime:'12:30',finishTime:'14:00',kgReq:220},
+  {id:12,line:'L2',seq:5,code:'BF-010',desc:'Chilli Beef 400g',job1:'006',job2:'AF-002',startTime:'14:00',finishTime:'15:00',kgReq:140},
+  {id:13,line:'L3',seq:1,code:'BF-011',desc:'Rump Steak 300g',job1:'007',job2:'AG-001',startTime:'06:30',finishTime:'08:00',kgReq:180},
+  {id:14,line:'L3',seq:2,code:'BF-012',desc:'Sirloin Slices 250g',job1:'007',job2:'AG-002',startTime:'08:00',finishTime:'09:30',kgReq:160},
+  {id:15,line:'L3',seq:3,code:'BF-003',desc:'Steak Diced 400g',job1:'003',job2:'AC-001',startTime:'09:30',finishTime:'11:30',kgReq:220},
+  {id:16,line:'L3',seq:4,code:'BF-013',desc:'Beef Mince Lean 500g',job1:'002',job2:'AB-002',startTime:'11:30',finishTime:'13:00',kgReq:300},
+  {id:17,line:'L3',seq:5,code:'BF-014',desc:'BBQ Beef Ribs 600g',job1:'008',job2:'AH-001',startTime:'13:00',finishTime:'15:00',kgReq:240},
+];
+
+const defaultAlloc=[
+  {id:1,job1:'001',job2:'AA-001',allocCode:'AA100001',kg:300},
+  {id:2,job1:'001',job2:'AA-001',allocCode:'AA100002',kg:250},
+  {id:3,job1:'001',job2:'AA-002',allocCode:'AA200001',kg:200},
+  {id:4,job1:'001',job2:'AA-002',allocCode:'AA200002',kg:180},
+  {id:5,job1:'002',job2:'AB-001',allocCode:'AB100001',kg:350},
+  {id:6,job1:'002',job2:'AB-001',allocCode:'AB100002',kg:300},
+  {id:7,job1:'002',job2:'AB-002',allocCode:'AB200001',kg:280},
+  {id:8,job1:'002',job2:'AB-002',allocCode:'AB200002',kg:250},
+  {id:9,job1:'003',job2:'AC-001',allocCode:'AC100001',kg:400},
+  {id:10,job1:'003',job2:'AC-001',allocCode:'AC100002',kg:200},
+  {id:11,job1:'003',job2:'AC-002',allocCode:'AC200001',kg:250},
+  {id:12,job1:'004',job2:'AD-001',allocCode:'AD100001',kg:200},
+  {id:13,job1:'005',job2:'AE-001',allocCode:'AE100001',kg:220},
+  {id:14,job1:'006',job2:'AF-001',allocCode:'AF100001',kg:280},
+  {id:15,job1:'006',job2:'AF-002',allocCode:'AF200001',kg:180},
+  {id:16,job1:'007',job2:'AG-001',allocCode:'AG100001',kg:220},
+  {id:17,job1:'007',job2:'AG-002',allocCode:'AG200001',kg:200},
+  {id:18,job1:'008',job2:'AH-001',allocCode:'AH100001',kg:300},
+];
+
+// ── SIMULATION ENGINE ──
+function simulate(planRows,allocRows,currentMins){
+  // Group plan rows into products
+  const groups={};
+  planRows.forEach(r=>{
+    const key=`${r.line}||${r.seq}||${r.code}||${r.job1}`;
+    if(!groups[key]){
+      groups[key]={
+        line:r.line,seq:Number(r.seq),code:r.code,desc:r.desc,
+        job1:r.job1,startMins:timeToMins(r.startTime),finishMins:timeToMins(r.finishTime),
+        job2s:[],totalKgReq:0,
+      };
+    }
+    groups[key].job2s.push({job2:r.job2,kgReq:Number(r.kgReq)});
+    groups[key].totalKgReq+=Number(r.kgReq);
+  });
+
+  // Sort by startMins for consumption priority
+  const allProds=Object.values(groups).sort((a,b)=>a.startMins-b.startMins);
+
+  // ── TWO-PASS APPROACH ──
+  // Pass 1: for each product, figure out how much material is available (dry run)
+  // to find the exact moment it stops, THEN cap consumption at that moment.
+
+  // We do this iteratively: consume greedily in start-time order,
+  // but for each product cap the "effective time" to min(currentMins, finishMins).
+  // Then detect shortfall → compute stopTime → redo consumption capped at stopTime.
+
+  // Build fresh alloc map helper
+  const buildAllocMap=()=>{
+    const m={};
+    allocRows.forEach(a=>{m[a.allocCode]={job1:a.job1,job2:a.job2,totalKg:Number(a.kg),consumed:0};});
+    return m;
+  };
+
+  // How much KG a product would consume up to a given time
+  const kgConsumedByTime=(p,j2,upToMins)=>{
+    const dur=p.finishMins-p.startMins;
+    if(upToMins<=p.startMins)return 0;
+    if(upToMins>=p.finishMins)return j2.kgReq;
+    return j2.kgReq*(upToMins-p.startMins)/dur;
+  };
+
+  // Try consuming a product's j2 from alloc map, return shortfall
+  const tryConsume=(allocMap,p,j2,upToMins)=>{
+    const need=kgConsumedByTime(p,j2,upToMins);
+    const codes=allocRows.filter(a=>a.job2===j2.job2&&a.job1===p.job1).map(a=>a.allocCode);
+    let rem=need;
+    codes.forEach(code=>{
+      if(!allocMap[code])return;
+      const avail=allocMap[code].totalKg-allocMap[code].consumed;
+      const take=Math.min(avail,rem);
+      allocMap[code].consumed+=take;
+      rem-=take;
+    });
+    return{shortfall:Math.max(0,rem),need};
+  };
+
+  // Find how much of j2's KG is available (without consuming)
+  const availableKg=(allocMap,p,j2)=>{
+    const codes=allocRows.filter(a=>a.job2===j2.job2&&a.job1===p.job1).map(a=>a.allocCode);
+    return codes.reduce((s,code)=>s+Math.max(0,(allocMap[code]?.totalKg||0)-(allocMap[code]?.consumed||0)),0);
+  };
+
+  // Main pass: process products in order, detect stops, cap consumption
+  const allocMap=buildAllocMap();
+  const productResults=[];
+
+  allProds.forEach(p=>{
+    const dur=p.finishMins-p.startMins;
+    const effectiveTime=Math.min(currentMins,p.finishMins);
+
+    if(currentMins<p.startMins){
+      // Not started yet
+      productResults.push({...p,progress:0,status:'pending',stopped:false,stoppedAt:null,totalPacks:Math.round(dur*12),packedSoFar:0});
+      return;
+    }
+
+    // Check available material for each j2 BEFORE consuming
+    // to find stop fraction
+    let minStopFraction=1; // 1 = runs to completion
+    p.job2s.forEach(j2=>{
+      const codes=allocRows.filter(a=>a.job2===j2.job2&&a.job1===p.job1).map(a=>a.allocCode);
+      const totalAvail=codes.reduce((s,code)=>s+Math.max(0,(allocMap[code]?.totalKg||0)-(allocMap[code]?.consumed||0)),0);
+      if(totalAvail<j2.kgReq-0.5){
+        // Material runs out before product finishes
+        const fraction=Math.max(0,Math.min(1,totalAvail/j2.kgReq));
+        minStopFraction=Math.min(minStopFraction,fraction);
+      }
+    });
+
+    const stopped=minStopFraction<0.999;
+    const stoppedAt=p.startMins+minStopFraction*dur;
+    // Cap consumption to stopTime (or effectiveTime if no stop)
+    const consumeUpTo=stopped?Math.min(effectiveTime,stoppedAt):effectiveTime;
+
+    // Actually consume capped amount
+    p.job2s.forEach(j2=>{
+      const codes=allocRows.filter(a=>a.job2===j2.job2&&a.job1===p.job1).map(a=>a.allocCode);
+      let rem=kgConsumedByTime(p,j2,consumeUpTo);
+      codes.forEach(code=>{
+        if(!allocMap[code])return;
+        const avail=allocMap[code].totalKg-allocMap[code].consumed;
+        const take=Math.min(avail,rem);
+        allocMap[code].consumed+=take;
+        rem-=take;
+      });
+    });
+
+    // Determine status and progress
+    let status,progress;
+    if(!stopped&&currentMins>=p.finishMins){
+      status='done';progress=100;
+    } else if(stopped){
+      status='stopped';
+      progress=Math.round(minStopFraction*100);
+    } else {
+      status='active';
+      progress=Math.round((currentMins-p.startMins)/dur*100);
+    }
+
+    const totalPacks=Math.round(dur*12);
+    const packedSoFar=status==='done'?totalPacks:Math.round(progress/100*totalPacks);
+    productResults.push({...p,progress,status,stopped,stoppedAt,totalPacks,packedSoFar});
+  });
+
+  const products=productResults;
+
+  // Build job-grouped alloc display
+  const job1Groups={};
+  allocRows.forEach(a=>{
+    if(!job1Groups[a.job1]){
+      job1Groups[a.job1]={job1:a.job1,codes:[]};
+    }
+    const am=allocMap[a.allocCode]||{totalKg:Number(a.kg),consumed:0};
+    const remaining=Math.max(0,am.totalKg-am.consumed);
+    job1Groups[a.job1].codes.push({
+      allocCode:a.allocCode,job2:a.job2,
+      totalKg:am.totalKg,
+      remaining:Math.round(remaining*10)/10,
+      consumed:Math.round(am.consumed*10)/10,
+      pct:am.totalKg>0?remaining/am.totalKg*100:0,
+    });
+  });
+
+  // Find which lines use each job1
+  const job1Lines={};
+  allProds.forEach(p=>{
+    if(!job1Lines[p.job1])job1Lines[p.job1]=new Set();
+    job1Lines[p.job1].add(p.line);
+  });
+
+  const matGroups=Object.values(job1Groups).map(g=>({
+    ...g,
+    lines:[...(job1Lines[g.job1]||[])].sort().join(', '),
+    totalRemaining:g.codes.reduce((s,c)=>s+c.remaining,0),
+    totalKg:g.codes.reduce((s,c)=>s+c.totalKg,0),
+  }));
+
+  return{products,matGroups};
+}
+
+// ── COW COMPONENT ──
+function Cow(){
+  const [showBubble,setShowBubble]=useState(false);
+  const [clickCount,setClickCount]=useState(0);
+  const timerRef=useRef(null);
+
+  const handleClick=()=>{
+    const next=clickCount+1;
+    setClickCount(next);
+    setShowBubble(true);
+    clearTimeout(timerRef.current);
+    timerRef.current=setTimeout(()=>setShowBubble(false),3000);
+  };
+
+  const msg=clickCount%2===1?'NURSE!':'Thomas please..';
+
+  return(
+    <div className="cow-track">
+      <div className="cow-wrap" onClick={handleClick}>
+        {showBubble&&<div className="bubble">{msg}</div>}
+        <span className="cow-emoji">🐄</span>
+      </div>
+    </div>
+  );
+}
+
+// ── PRODUCT ROW ──
+function ProductRow({prod}){
+  const cls=`product-row ${prod.status}`;
+  const barCls=`prog-bar${prod.status==='done'?' done-bar':prod.stopped?' stopped-bar':''}`;
+  return(
+    <div className={cls}>
+      <div className="prod-seq">{prod.seq}</div>
+      <div className="prod-info">
+        <div className="prod-code">{prod.code}</div>
+        <div className="prod-desc">{prod.desc}</div>
+        <div className="prod-job">JOB {prod.job1} · {prod.job2s.map(j=>j.job2).join(', ')}</div>
+      </div>
+      <div className="prod-progress">
+        <div className="prog-bar-wrap">
+          <div className={barCls} style={{width:`${prod.progress}%`}}/>
+        </div>
+        <div className="prod-pct">{prod.progress}%</div>
+      </div>
+      <div className="prod-time">
+        {minsToTime(prod.startMins)}–{minsToTime(prod.finishMins)}
+      </div>
+      {prod.status==='active'&&<div className="active-indicator"/>}
+      {prod.stopped&&<>
+        <div className="stop-indicator"/>
+        <div className="alert-tag">NO MEAT</div>
+      </>}
+    </div>
+  );
+}
+
+// ── LINE CARD ──
+function LineCard({lineKey,lineName,onRename,products}){
+  const [editing,setEditing]=useState(false);
+  const [draft,setDraft]=useState(lineName);
+  const inputRef=useRef(null);
+
+  useEffect(()=>{if(editing)inputRef.current?.focus();},[editing]);
+
+  const commit=()=>{
+    onRename(draft||lineName);
+    setEditing(false);
+  };
+
+  const sorted=[...products].sort((a,b)=>a.seq-b.seq);
+  const active=sorted.find(p=>p.status==='active');
+  const stopped=sorted.find(p=>p.stopped);
+  return(
+    <div className="line-card">
+      <div className="line-header">
+        {editing
+          ?<input
+              ref={inputRef}
+              value={draft}
+              onChange={e=>setDraft(e.target.value)}
+              onBlur={commit}
+              onKeyDown={e=>{if(e.key==='Enter')commit();if(e.key==='Escape'){setDraft(lineName);setEditing(false);}}}
+              style={{fontFamily:'var(--display)',fontSize:22,letterSpacing:3,color:'#fff',background:'rgba(255,255,255,0.1)',border:'1px solid rgba(255,255,255,0.3)',borderRadius:6,padding:'2px 8px',outline:'none',width:160}}
+            />
+          :<div className="line-name" style={{cursor:'pointer'}} title="Click to rename" onClick={()=>{setDraft(lineName);setEditing(true);}}>
+            LINE {lineName} ✎
+          </div>
+        }
+        <div className="line-status-badge">
+          {stopped?'🔴 JOB STOPPED':active?`▶ ${active.code}`:'—'}
+        </div>
+      </div>
+      <div className="line-products">
+        {sorted.length===0&&<div style={{fontSize:11,color:'var(--muted)',padding:10}}>No products assigned</div>}
+        {sorted.map((p,i)=><ProductRow key={i} prod={p}/>)}
+      </div>
+    </div>
+  );
+}
+
+// ── MATERIAL CARD ──
+function MatCard({group}){
+  const overallPct=group.totalKg>0?group.totalRemaining/group.totalKg*100:0;
+  const col=kgColor(overallPct);
+  return(
+    <div className="mat-card">
+      <div className="mat-job-header">
+        <div className="mat-job-badge">JOB {group.job1}</div>
+        <div className="mat-job-lines">Lines: {group.lines||'—'}</div>
+        <div style={{marginLeft:'auto',fontFamily:'var(--mono)',fontSize:12,color:col,fontWeight:500}}>
+          {Math.round(group.totalRemaining)} / {group.totalKg} kg
+        </div>
+      </div>
+      {group.codes.map((c,i)=>(
+        <div className="mat-alloc-row" key={i}>
+          <div className="mat-alloc-top">
+            <span className="mat-alloc-code">{c.allocCode} <span style={{color:'var(--muted)',fontSize:10}}>({c.job2})</span></span>
+            <span className="mat-alloc-kg" style={{color:kgColor(c.pct)}}>{c.remaining} kg</span>
+          </div>
+          <div className="mat-bar-wrap">
+            <div className="mat-bar" style={{width:`${c.pct}%`,background:kgColor(c.pct)}}/>
+          </div>
+          {c.remaining<=0&&<div className="mat-empty">⚠ Empty — {c.consumed} kg used</div>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── EDITABLE TABLE ──
+function EditableTable({columns,rows,setRows,maxRows}){
+  const addRow=()=>{
+    if(rows.length>=maxRows)return;
+    const newRow={id:Date.now()};
+    columns.forEach(c=>{newRow[c.key]=c.default||'';});
+    setRows(r=>[...r,newRow]);
+  };
+  const delRow=(id)=>setRows(r=>r.filter(x=>x.id!==id));
+  const updateCell=(id,key,val)=>setRows(r=>r.map(x=>x.id===id?{...x,[key]:val}:x));
+  return(
+    <div>
+      <div className="editor-scroll">
+        <table>
+          <thead>
+            <tr>{columns.map(c=><th key={c.key}>{c.label}</th>)}<th/></tr>
+          </thead>
+          <tbody>
+            {rows.map(row=>(
+              <tr key={row.id}>
+                {columns.map(c=>(
+                  <td key={c.key} style={{minWidth:c.width||60}}>
+                    {c.options
+                      ?<select value={row[c.key]||''} onChange={e=>updateCell(row.id,c.key,e.target.value)}>
+                        {c.options.map(o=><option key={o}>{o}</option>)}
+                      </select>
+                      :<input value={row[c.key]||''} onChange={e=>updateCell(row.id,c.key,e.target.value)} placeholder={c.placeholder||''}/>
+                    }
+                  </td>
+                ))}
+                <td><button className="del-btn" onClick={()=>delRow(row.id)}>×</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rows.length<maxRows&&
+        <button className="add-row-btn" onClick={addRow}>+ Add row ({rows.length}/{maxRows})</button>
+      }
+    </div>
+  );
+}
+
+// ── MARIO LETTER GENERATOR ──
+async function generateMarioLetter(planRows, allocRows, lineNames){
+  const {
+    Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+    AlignmentType, BorderStyle, WidthType, ShadingType, VerticalAlign,
+    PageBreak, Footer, SimpleField
+  } = docx;
+
+  const bord ={style:BorderStyle.SINGLE,size:1,color:'CCCCCC'};
+  const bords ={top:bord,bottom:bord,left:bord,right:bord};
+  const hBord ={style:BorderStyle.SINGLE,size:1,color:'8B0000'};
+  const hBords={top:hBord,bottom:hBord,left:hBord,right:hBord};
+  const SZ_H=16, SZ_B=16, SZ_SM=14;
+
+  // ── COLOUR LOGIC ──
+  // red = shortage only (atJobStart < actualTake, or remain = 0 due to shortage)
+  // no green — black for all healthy values
+  function allocKgColor(atJobStart, actualTake){
+    return atJobStart < actualTake - 0.5 ? 'CC0000' : '222222';
+  }
+  function remainColor(remain, isShort){
+    return (remain<=0 && isShort) ? 'CC0000' : '222222';
+  }
+
+  const cell=(text,opts={})=>new TableCell({
+    borders:opts.header?hBords:bords,
+    width:{size:opts.w||1000,type:WidthType.DXA},
+    shading:opts.header
+      ?{fill:'8B0000',type:ShadingType.CLEAR}
+      :opts.alt?{fill:'F7F7F7',type:ShadingType.CLEAR}
+      :{fill:'FFFFFF',type:ShadingType.CLEAR},
+    margins:{top:60,bottom:60,left:100,right:100},
+    verticalAlign:VerticalAlign.CENTER,
+    children:[new Paragraph({
+      alignment:opts.center?AlignmentType.CENTER:AlignmentType.LEFT,
+      spacing:{before:0,after:0},
+      children:[new TextRun({
+        text:String(text??''),
+        bold:!!opts.bold||!!opts.header,
+        color:opts.header?'FFFFFF':opts.color||'222222',
+        size:opts.header?SZ_H:SZ_B, font:'Arial',
+      })]
+    })]
+  });
+
+  // ── BUILD PRODUCTS ──
+  const prodMap={};
+  planRows.forEach(r=>{
+    const pk=`${r.line}||${r.seq}||${r.code}||${r.job1}`;
+    if(!prodMap[pk]) prodMap[pk]={
+      line:r.line, seq:Number(r.seq), code:r.code, desc:r.desc,
+      job1:r.job1, startTime:r.startTime, finishTime:r.finishTime, job2s:{}
+    };
+    if(!prodMap[pk].job2s[r.job2]) prodMap[pk].job2s[r.job2]={job2:r.job2,kgReq:0,allocs:[]};
+    prodMap[pk].job2s[r.job2].kgReq+=Number(r.kgReq);
+  });
+  allocRows.forEach(a=>{
+    Object.values(prodMap).forEach(p=>{
+      if(p.job1===a.job1&&p.job2s[a.job2])
+        p.job2s[a.job2].allocs.push({code:a.allocCode,totalKg:Number(a.kg)});
+    });
+  });
+
+  const allProds=Object.values(prodMap).sort((a,b)=>timeToMins(a.startTime)-timeToMins(b.startTime));
+
+  // ── FORWARD SIMULATION ──
+  const allocRemaining={};
+  allocRows.forEach(a=>{ allocRemaining[a.allocCode]=(allocRemaining[a.allocCode]||0)+Number(a.kg); });
+
+  allProds.forEach(p=>{
+    p.job2s_arr=Object.values(p.job2s);
+    p.job2s_arr.forEach(j2=>{
+      // toUse = what SHOULD be used IF material was there (always = kgReq proportionally per alloc)
+      // We split kgReq across alloc codes proportionally by totalKg, but cap actual take by available
+      const totalAllocKg=j2.allocs.reduce((s,a)=>s+a.totalKg,0);
+      j2.allocDetail=j2.allocs.map(a=>({
+        code:a.code,
+        totalKg:a.totalKg,
+        atJobStart:Math.round((allocRemaining[a.code]||0)*10)/10,
+      }));
+
+      // Consume in order, actualTake = what simulation really takes from each alloc
+      let needed=j2.kgReq;
+      j2.allocDetail.forEach(ad=>{
+        const take=Math.min(allocRemaining[ad.code]||0, needed);
+        ad.actualTake=Math.round(take*10)/10;
+        allocRemaining[ad.code]=(allocRemaining[ad.code]||0)-take;
+        needed-=take;
+        // shouldRemain = atJobStart - actualTake, min 0
+        ad.shouldRemain=Math.round(Math.max(0, ad.atJobStart-ad.actualTake)*10)/10;
+        // isShort = not enough on shelf for what this product needs
+        ad.isShort=ad.atJobStart < ad.actualTake - 0.5 ||
+                   (ad.atJobStart < j2.kgReq/j2.allocs.length - 0.5 && ad.actualTake < ad.atJobStart);
+        // shortAmount = how much is missing from this alloc
+        ad.shortAmount=Math.round(Math.max(0, ad.actualTake < ad.atJobStart ? 0 : needed > 0 ? needed : 0)*10)/10;
+      });
+      // overall shortfall = remaining unmet need after all allocs
+      j2.totalShortfall=Math.round(Math.max(0,needed)*10)/10;
+    });
+  });
+
+  // ── GROUP BY JOB1 ──
+  const job1Groups={};
+  allProds.forEach(p=>{
+    if(!job1Groups[p.job1]) job1Groups[p.job1]={job1:p.job1,products:[],earliestStart:p.startTime};
+    job1Groups[p.job1].products.push(p);
+    if(timeToMins(p.startTime)<timeToMins(job1Groups[p.job1].earliestStart))
+      job1Groups[p.job1].earliestStart=p.startTime;
+  });
+  const sortedJobs=Object.values(job1Groups).sort((a,b)=>timeToMins(a.earliestStart)-timeToMins(b.earliestStart));
+
+  // ── PAGE FOOTER with page numbers ──
+  const pageFooter=new Footer({
+    children:[new Paragraph({
+      alignment:AlignmentType.CENTER,
+      children:[
+        new TextRun({text:'Cooking with Callum  \u2014  Page ',size:14,font:'Arial',color:'AAAAAA'}),
+        new SimpleField('PAGE'),
+        new TextRun({text:' / ',size:14,font:'Arial',color:'AAAAAA'}),
+        new SimpleField('NUMPAGES'),
+      ]
+    })]
+  });
+
+  const TW=9026;
+  const cols=[1000,1700,980,900,1100,800,1546];
+  const children=[];
+
+  // ── TITLE ──
+  children.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:50},
+    children:[new TextRun({text:'COOKING WITH CALLUM',bold:true,size:36,font:'Arial',color:'8B0000'})]}));
+  children.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:40},
+    children:[new TextRun({text:'Material Preparation Schedule  \u2014  Shift 06:30 to 15:00',size:18,font:'Arial',color:'555555'})]}));
+  children.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:60},
+    children:[new TextRun({text:new Date().toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'}),size:SZ_SM,font:'Arial',color:'AAAAAA',italics:true})]}));
+  children.push(new Paragraph({alignment:AlignmentType.CENTER,spacing:{after:300},
+    children:[new TextRun({text:'Forward plan \u2014 Alloc KG = available at job start  |  To Use = planned sequential consumption  |  RED = shortage',size:SZ_SM,font:'Arial',color:'888888',italics:true})]}));
+
+  // ── JOB PAGES ──
+  sortedJobs.forEach((job,jobIdx)=>{
+    if(jobIdx>0) children.push(new Paragraph({children:[new PageBreak()]}));
+
+    children.push(new Paragraph({
+      spacing:{before:0,after:80},
+      border:{bottom:{style:BorderStyle.SINGLE,size:6,color:'8B0000',space:1}},
+      children:[
+        new TextRun({text:`JOB ${job.job1}`,bold:true,size:28,font:'Arial',color:'8B0000'}),
+        new TextRun({text:'   '}),
+        new TextRun({text:`Estimated Start: ${job.earliestStart}`,bold:true,size:22,font:'Arial',color:'8B0000'}),
+      ]
+    }));
+
+    job.products.forEach(prod=>{
+      const lineName=lineNames?.[prod.line]||prod.line;
+      children.push(new Paragraph({
+        spacing:{before:160,after:50},
+        children:[
+          new TextRun({text:`Line ${lineName}  \u00b7  `,bold:true,size:18,font:'Arial',color:'333333'}),
+          new TextRun({text:`${prod.code}  `,bold:true,size:18,font:'Arial',color:'C0392B'}),
+          new TextRun({text:`${prod.desc}`,size:16,font:'Arial',color:'555555'}),
+          new TextRun({text:`    ${prod.startTime} \u2192 ${prod.finishTime}`,size:SZ_SM,font:'Arial',color:'BBBBBB'}),
+        ]
+      }));
+
+      const hRow=new TableRow({tableHeader:true,children:[
+        cell('Job 2',        {header:true,w:cols[0]}),
+        cell('Alloc Code',   {header:true,w:cols[1]}),
+        cell('Alloc KG',     {header:true,w:cols[2],center:true}),
+        cell('To Use',       {header:true,w:cols[3],center:true}),
+        cell('Should Remain',{header:true,w:cols[4],center:true}),
+        cell('Ready By',     {header:true,w:cols[5],center:true}),
+        cell('Note',         {header:true,w:cols[6]}),
+      ]});
+
+      const dataRows=[];
+      prod.job2s_arr.forEach((j2,j2i)=>{
+        const alt=j2i%2===1;
+        const isShort=j2.totalShortfall>0.5;
+
+        if(j2.allocDetail.length===0){
+          dataRows.push(new TableRow({children:[
+            cell(j2.job2,       {w:cols[0],bold:true,alt}),
+            cell('No allocation',{w:cols[1],alt,color:'999999'}),
+            cell('--',           {w:cols[2],center:true,alt,color:'999999'}),
+            cell(`${j2.kgReq} kg`,{w:cols[3],center:true,alt,color:'CC0000'}),
+            cell('--',           {w:cols[4],center:true,alt,color:'999999'}),
+            cell(prod.startTime, {w:cols[5],center:true,alt}),
+            cell(`MISSING ${j2.kgReq}kg`,{w:cols[6],alt,color:'CC0000'}),
+          ]}));
+        } else {
+          j2.allocDetail.forEach((ad,ai)=>{
+            const isShort=ad.atJobStart < ad.actualTake - 0.5;
+            const akColor=allocKgColor(ad.atJobStart, ad.actualTake);
+            const remColor=remainColor(ad.shouldRemain, isShort);
+            const noteText=isShort?`SHORT ${Math.round((ad.actualTake-ad.atJobStart)*10)/10}kg`:'';
+            dataRows.push(new TableRow({children:[
+              cell(ai===0?j2.job2:'',     {w:cols[0],bold:ai===0,alt}),
+              cell(ad.code,               {w:cols[1],alt}),
+              cell(`${ad.atJobStart} kg`, {w:cols[2],center:true,alt,color:akColor}),
+              cell(`${ad.actualTake} kg`, {w:cols[3],center:true,alt}),
+              cell(`${ad.shouldRemain} kg`,{w:cols[4],center:true,alt,color:remColor}),
+              cell(ai===0?prod.startTime:'',{w:cols[5],center:true,alt}),
+              cell(noteText,              {w:cols[6],alt,color:noteText?'CC0000':'222222'}),
+            ]}));
+          });
+
+          if(j2.allocDetail.length>1){
+            const totalAtStart=Math.round(j2.allocDetail.reduce((s,ad)=>s+ad.atJobStart,0)*10)/10;
+            const totalActual =Math.round(j2.allocDetail.reduce((s,ad)=>s+ad.actualTake,0)*10)/10;
+            const totalRemain =Math.round(j2.allocDetail.reduce((s,ad)=>s+ad.shouldRemain,0)*10)/10;
+            const totShort    =j2.totalShortfall>0.5;
+            const totAkColor  =allocKgColor(totalAtStart,totalActual);
+            const totRemColor =remainColor(totalRemain,totShort);
+            dataRows.push(new TableRow({children:[
+              cell('',{w:cols[0]}),
+              cell('TOTAL',{w:cols[1],bold:true}),
+              cell(`${totalAtStart} kg`,{w:cols[2],center:true,bold:true,color:totAkColor}),
+              cell(`${totalActual} kg`, {w:cols[3],center:true,bold:true}),
+              cell(`${totalRemain} kg`, {w:cols[4],center:true,bold:true,color:totRemColor}),
+              cell('',{w:cols[5]}),
+              cell(totShort?`SHORT ${j2.totalShortfall}kg`:'',{w:cols[6],color:totShort?'CC0000':'222222'}),
+            ]}));
+          }
+        }
+      });
+
+      children.push(new Table({width:{size:TW,type:WidthType.DXA},columnWidths:cols,rows:[hRow,...dataRows]}));
+      children.push(new Paragraph({spacing:{after:100},children:[new TextRun({text:''})]}));
+    });
+  });
+
+  // ── SHIFT OVERVIEW (tree) ──
+  children.push(new Paragraph({children:[new PageBreak()]}));
+  children.push(new Paragraph({
+    spacing:{before:0,after:120},
+    border:{bottom:{style:BorderStyle.SINGLE,size:6,color:'8B0000',space:1}},
+    children:[new TextRun({text:'SHIFT OVERVIEW  \u2014  Line \u2192 Product \u2192 Job2 \u2192 Allocations',bold:true,size:24,font:'Arial',color:'8B0000'})]
+  }));
+
+  const lineMap={};
+  allProds.forEach(p=>{ if(!lineMap[p.line]) lineMap[p.line]=[]; lineMap[p.line].push(p); });
+  const tCols=[700,2100,900,1500,950,950,926];
+  const tTW=tCols.reduce((s,v)=>s+v,0);
+  const tHRow=new TableRow({tableHeader:true,children:[
+    cell('Line',      {header:true,w:tCols[0]}),
+    cell('Product',   {header:true,w:tCols[1]}),
+    cell('Job 2',     {header:true,w:tCols[2]}),
+    cell('Alloc Code',{header:true,w:tCols[3]}),
+    cell('Alloc KG',  {header:true,w:tCols[4],center:true}),
+    cell('To Use',    {header:true,w:tCols[5],center:true}),
+    cell('Remaining', {header:true,w:tCols[6],center:true}),
+  ]});
+  const tRows=[tHRow];
+  let rowShade=false;
+  Object.keys(lineMap).sort().forEach(lineKey=>{
+    const lineName=lineNames?.[lineKey]||lineKey;
+    const prods=[...lineMap[lineKey]].sort((a,b)=>timeToMins(a.startTime)-timeToMins(b.startTime));
+    let firstProdInLine=true;
+    prods.forEach(prod=>{
+      // Check if ANY job2 of this product has a shortfall
+      const prodHasShortage=prod.job2s_arr.some(j=>j.totalShortfall>0.5||j.allocDetail.length===0);
+      const prodLabel=`${prod.startTime}  ${prod.code}  ${prod.desc}${prodHasShortage?' ⚠ INCOMPLETE':''}`;
+      let firstJ2=true;
+      prod.job2s_arr.forEach(j2=>{
+        const alt=rowShade;
+        if(j2.allocDetail.length===0){
+          tRows.push(new TableRow({children:[
+            cell(firstProdInLine&&firstJ2?`LINE ${lineName}`:'',{w:tCols[0],bold:true,alt}),
+            cell(firstJ2?prodLabel:'',{w:tCols[1],alt,color:prodHasShortage?'CC0000':'222222'}),
+            cell(j2.job2,{w:tCols[2],alt}),
+            cell('No alloc',{w:tCols[3],alt,color:'999999'}),
+            cell('--',{w:tCols[4],center:true,alt,color:'999999'}),
+            cell('--',{w:tCols[5],center:true,alt,color:'999999'}),
+            cell('--',{w:tCols[6],center:true,alt,color:'999999'}),
+          ]}));
+          firstJ2=false; firstProdInLine=false; rowShade=!rowShade;
+        } else {
+          j2.allocDetail.forEach((ad,ai)=>{
+            const isShort=ad.atJobStart < ad.actualTake - 0.5;
+            const akColor=allocKgColor(ad.atJobStart,ad.actualTake);
+            const remColor=remainColor(ad.shouldRemain,isShort);
+            tRows.push(new TableRow({children:[
+              cell(firstProdInLine&&firstJ2&&ai===0?`LINE ${lineName}`:'',{w:tCols[0],bold:true,alt}),
+              cell(firstJ2&&ai===0?prodLabel:'',{w:tCols[1],alt,color:prodHasShortage?'CC0000':'222222'}),
+              cell(ai===0?j2.job2:'',{w:tCols[2],bold:ai===0,alt}),
+              cell(ad.code,{w:tCols[3],alt}),
+              cell(`${ad.atJobStart} kg`, {w:tCols[4],center:true,alt,color:akColor}),
+              cell(`${ad.actualTake} kg`, {w:tCols[5],center:true,alt}),
+              cell(`${ad.shouldRemain} kg`,{w:tCols[6],center:true,alt,color:remColor}),
+            ]}));
+            if(ai===j2.allocDetail.length-1){firstJ2=false;firstProdInLine=false;rowShade=!rowShade;}
+          });
+        }
+      });
+    });
+  });
+  children.push(new Table({width:{size:tTW,type:WidthType.DXA},columnWidths:tCols,rows:tRows}));
+
+  // ── TIMELINE PAGE ──
+  children.push(new Paragraph({children:[new PageBreak()]}));
+  children.push(new Paragraph({
+    spacing:{before:0,after:120},
+    border:{bottom:{style:BorderStyle.SINGLE,size:6,color:'8B0000',space:1}},
+    children:[new TextRun({text:'SHIFT TIMELINE  \u2014  06:30 to 15:00',bold:true,size:24,font:'Arial',color:'8B0000'})]
+  }));
+  children.push(new Paragraph({spacing:{after:60},
+    children:[new TextRun({text:'Chronological schedule — all lines and products ordered by start time',size:SZ_SM,font:'Arial',color:'888888',italics:true})]}));
+
+  // Collect all products sorted by startTime, then by line
+  const timelineProds=[...allProds].sort((a,b)=>{
+    const dt=timeToMins(a.startTime)-timeToMins(b.startTime);
+    return dt!==0?dt:a.line.localeCompare(b.line);
+  });
+
+  // Group by startTime slot
+  const timeSlots={};
+  timelineProds.forEach(p=>{
+    if(!timeSlots[p.startTime]) timeSlots[p.startTime]=[];
+    timeSlots[p.startTime].push(p);
+  });
+
+  // Timeline table: Start | Finish | Line | Product | Job1 | Job2s | KG Required | Status
+  const tlCols=[700,700,600,2000,600,1200,900,1326];
+  const tlTW=tlCols.reduce((s,v)=>s+v,0);
+  const tlHRow=new TableRow({tableHeader:true,children:[
+    cell('Start',      {header:true,w:tlCols[0],center:true}),
+    cell('Finish',     {header:true,w:tlCols[1],center:true}),
+    cell('Line',       {header:true,w:tlCols[2],center:true}),
+    cell('Product',    {header:true,w:tlCols[3]}),
+    cell('Job 1',      {header:true,w:tlCols[4],center:true}),
+    cell('Job 2(s)',   {header:true,w:tlCols[5]}),
+    cell('KG Req',     {header:true,w:tlCols[6],center:true}),
+    cell('Note',       {header:true,w:tlCols[7]}),
+  ]});
+  const tlRows=[tlHRow];
+  let tlShade=false;
+  let lastStartTime='';
+
+  timelineProds.forEach(prod=>{
+    const lineName=lineNames?.[prod.line]||prod.line;
+    const isNewSlot=prod.startTime!==lastStartTime;
+    if(isNewSlot&&lastStartTime!=='') tlShade=!tlShade;
+    lastStartTime=prod.startTime;
+    const alt=tlShade;
+
+    const job2str=prod.job2s_arr.map(j=>j.job2).join(', ');
+    const totalKgReq=prod.job2s_arr.reduce((s,j)=>s+j.kgReq,0);
+    const hasShortage=prod.job2s_arr.some(j=>j.totalShortfall>0.5);
+
+    tlRows.push(new TableRow({children:[
+      cell(prod.startTime,  {w:tlCols[0],center:true,alt,bold:isNewSlot}),
+      cell(prod.finishTime, {w:tlCols[1],center:true,alt}),
+      cell(`LINE ${lineName}`,{w:tlCols[2],center:true,alt,bold:true}),
+      cell(`${prod.code}  ${prod.desc}`,{w:tlCols[3],alt}),
+      cell(prod.job1,       {w:tlCols[4],center:true,alt}),
+      cell(job2str,         {w:tlCols[5],alt}),
+      cell(`${totalKgReq} kg`,{w:tlCols[6],center:true,alt}),
+      cell(hasShortage?'⚠ MATERIAL SHORT':'',{w:tlCols[7],alt,color:hasShortage?'CC0000':'222222'}),
+    ]}));
+  });
+  children.push(new Table({width:{size:tlTW,type:WidthType.DXA},columnWidths:tlCols,rows:tlRows}));
+
+  // Sign-off
+  children.push(new Paragraph({spacing:{before:400},children:[new TextRun({text:''})]}));
+  children.push(new Paragraph({alignment:AlignmentType.CENTER,
+    children:[new TextRun({text:'In \u0141ukasz we place our hopes',size:SZ_SM,font:'Arial',color:'BBBBBB',italics:true})]}));
+
+  const doc=new Document({
+    styles:{default:{document:{run:{font:'Arial',size:SZ_B}}}},
+    sections:[{
+      properties:{page:{size:{width:11906,height:16838},margin:{top:900,right:900,bottom:900,left:900}}},
+      footers:{default:pageFooter},
+      children
+    }]
+  });
+
+  const blob=await docx.Packer.toBlob(doc);
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='Letter_for_Mario_and_his_Boys.docx';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ── MAIN APP ──
+function App(){
+  const [planRows,setPlanRows]=useState(defaultPlan);
+  const [allocRows,setAllocRows]=useState(defaultAlloc);
+  const [sliderVal,setSliderVal]=useState(0);
+  const [simData,setSimData]=useState(null);
+  const [simulated,setSimulated]=useState(false);
+  const [lineNames,setLineNames]=useState({L1:'L1',L2:'L2',L3:'L3'});
+  const [marioLoading,setMarioLoading]=useState(false);
+
+  const renameLineKey=(key,name)=>setLineNames(n=>({...n,[key]:name}));
+
+  const handleMarioLetter=async()=>{
+    setMarioLoading(true);
+    try{ await generateMarioLetter(planRows,allocRows,lineNames); }
+    catch(e){ alert('Error generating document: '+e.message); }
+    finally{ setMarioLoading(false); }
+  };
+
+  const currentMins=SHIFT_START+Math.round(sliderVal/100*SHIFT_MINS);
+  const currentTime=minsToTime(currentMins);
+
+  const runSim=()=>{
+    const data=simulate(planRows,allocRows,currentMins);
+    setSimData(data);setSimulated(true);
+  };
+
+  useEffect(()=>{
+    if(simulated){
+      const data=simulate(planRows,allocRows,currentMins);
+      setSimData(data);
+    }
+  },[sliderVal,simulated]);
+
+  const planCols=[
+    {key:'line',label:'Line',options:['L1','L2','L3'],width:50},
+    {key:'seq',label:'Seq',width:35,placeholder:'1'},
+    {key:'code',label:'Product Code',width:70,placeholder:'BF-001'},
+    {key:'desc',label:'Description',width:130,placeholder:'Product name'},
+    {key:'job1',label:'Job1',width:50,placeholder:'001'},
+    {key:'job2',label:'Job2',width:65,placeholder:'AA-001'},
+    {key:'startTime',label:'Start',width:55,placeholder:'06:30'},
+    {key:'finishTime',label:'Finish',width:55,placeholder:'15:00'},
+    {key:'kgReq',label:'KG Req',width:60,placeholder:'100'},
+  ];
+  const allocCols=[
+    {key:'job1',label:'Job1',width:50,placeholder:'001'},
+    {key:'job2',label:'Job2',width:65,placeholder:'AA-001'},
+    {key:'allocCode',label:'Alloc Code',width:90,placeholder:'AA100001'},
+    {key:'kg',label:'KG',width:60,placeholder:'200'},
+  ];
+
+  return(
+    <>
+    <div className="header">
+      <div className="header-icon">🥩</div>
+      <div>
+        <div className="header-title">Cooking with Callum</div>
+        <div className="header-sub">Production Planning System — Demo</div>
+      </div>
+      <div className="header-badge">Shift: 06:30 – 15:00</div>
+    </div>
+
+    <div className="app">
+
+      {/* TIME BAR */}
+      <div className="time-bar">
+        <div>
+          <div className="time-label">Current Time</div>
+          <div className="time-clock">{currentTime}</div>
+        </div>
+        <div className="time-slider-wrap">
+          <div className="time-label">Scrub through shift</div>
+          <input type="range" className="time-slider" min={0} max={100} value={sliderVal}
+            onChange={e=>setSliderVal(Number(e.target.value))}/>
+          <div className="shift-markers"><span>06:30</span><span>09:00</span><span>11:00</span><span>13:00</span><span>15:00</span></div>
+        </div>
+        <button className="sim-btn" onClick={runSim}>▶ SIMULATE</button>
+      </div>
+
+      {/* LINES */}
+      {simData&&(
+        <>
+          <div className="legend">
+            <div className="leg-item"><div className="leg-dot" style={{background:'var(--accent2)'}}/> Active</div>
+            <div className="leg-item"><div className="leg-dot" style={{background:'var(--green)'}}/> Complete</div>
+            <div className="leg-item"><div className="leg-dot" style={{background:'var(--muted)'}}/> Pending</div>
+            <div className="leg-item"><div className="leg-dot" style={{background:'var(--red)'}}/> JOB STOPPED — No Meat</div>
+          </div>
+          <div className="lines-grid">
+            {['L1','L2','L3'].map(lk=>(
+              <LineCard key={lk} lineKey={lk} lineName={lineNames[lk]}
+                onRename={(name)=>renameLineKey(lk,name)}
+                products={simData.products.filter(p=>p.line===lk)}/>
+            ))}
+          </div>
+
+          {/* MATERIAL STATUS */}
+          <div className="material-panel">
+            <div className="section-title">📦 Material Stock Status</div>
+            <div className="material-grid">
+              {simData.matGroups.map((g,i)=><MatCard key={i} group={g}/>)}
+            </div>
+          </div>
+        </>
+      )}
+
+      {!simData&&(
+        <div style={{textAlign:'center',padding:'50px 20px',color:'var(--muted)',fontSize:14}}>
+          Set the time using the slider above and press <strong style={{color:'var(--accent)'}}>▶ SIMULATE</strong> to see line status and material allocation
+        </div>
+      )}
+
+      {/* EDITORS */}
+      <div className="editors">
+        <div className="editor-card">
+          <div className="editor-header">
+            <div className="editor-title">📋 PRODUCTION PLAN</div>
+            <div className="editor-hint">max 30 rows</div>
+          </div>
+          <EditableTable columns={planCols} rows={planRows} setRows={setPlanRows} maxRows={30}/>
+        </div>
+        <div className="editor-card">
+          <div className="editor-header">
+            <div className="editor-title">🗃 ALLOCATIONS</div>
+            <div className="editor-hint">max 60 rows</div>
+          </div>
+          <EditableTable columns={allocCols} rows={allocRows} setRows={setAllocRows} maxRows={60}/>
+        </div>
+      </div>
+
+      {/* MARIO BUTTON */}
+      <div className="mario-wrap">
+        <button className="mario-btn" onClick={handleMarioLetter} disabled={marioLoading}>
+          <span>📄</span>
+          <span>{marioLoading?'Generating...':'Letter for my friend Mario and his Boys'}</span>
+        </button>
+      </div>
+
+      {/* FOOTER */}
+      <div className="footer-text">
+        In Łukasz we place our hopes 🙏
+      </div>
+
+
+    </div>
+
+    <Cow/>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
